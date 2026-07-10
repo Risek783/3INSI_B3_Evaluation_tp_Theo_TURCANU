@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: impasse
+  namespace: bacterie
+  labels: { app: impasse, tier: state }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: impasse }
+  template:
+    metadata:
+      labels: { app: impasse, tier: state }
+    spec:
+      containers:
+        - name: impasse
+          image: bacterie-impasse:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: grpc, containerPort: 50051 }
+            - { name: metrics, containerPort: 8000 }
+          env:
+            - { name: GRPC_PORT, value: "50051" }
+            - { name: METRICS_PORT, value: "8000" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: impasse
+  namespace: bacterie
+  labels: { app: impasse }
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8000"
+spec:
+  selector: { app: impasse }
+  ports:
+    - { name: grpc, port: 50051, targetPort: 50051 }
+    - { name: metrics, port: 8000, targetPort: 8000 }

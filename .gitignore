@@ -1,0 +1,16 @@
+# Stubs gRPC générés (régénérés au docker build à partir du .proto)
+*_pb2.py
+*_pb2_grpc.py
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Résultats JMeter
+perf/results.jtl
+perf/report/
+
+# Divers
+.DS_Store

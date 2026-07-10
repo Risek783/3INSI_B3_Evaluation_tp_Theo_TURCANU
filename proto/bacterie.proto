@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package bacterie;
+
+// Une bactérie : son volume (m3) et l'horodatage epoch (secondes) de la
+// derniere modification de volume. Ce timestamp permet au pod-état
+// d'appliquer la regle des 10 secondes.
+message Bacterie {
+  double volume = 1;              // volume en m3
+  double last_change_ts = 2;     // timestamp du dernier +10% / -5%
+}
+
+// Réponse d'une transition appliquée par un état :
+// la bactérie mise a jour, le nom de l'état courant, et la liste
+// des états joignables depuis cet état.
+message TransitionReply {
+  Bacterie bacterie = 1;
+  string current_state = 2;
+  repeated string reachable_states = 3;
+}
+
+// Contrat unique réutilisé par les 4 pods-états (stable, hypertrophie,
+// atrophie, impasse). Chaque état implémente sa propre logique dans Apply.
+service StateService {
+  rpc Apply(Bacterie) returns (TransitionReply);
+}

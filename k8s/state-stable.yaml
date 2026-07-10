@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stable
+  namespace: bacterie
+  labels: { app: stable, tier: state }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: stable }
+  template:
+    metadata:
+      labels: { app: stable, tier: state }
+    spec:
+      containers:
+        - name: stable
+          image: bacterie-stable:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: grpc, containerPort: 50051 }
+            - { name: metrics, containerPort: 8000 }
+          env:
+            - { name: GRPC_PORT, value: "50051" }
+            - { name: METRICS_PORT, value: "8000" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stable
+  namespace: bacterie
+  labels: { app: stable }
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8000"
+spec:
+  selector: { app: stable }
+  ports:
+    - { name: grpc, port: 50051, targetPort: 50051 }
+    - { name: metrics, port: 8000, targetPort: 8000 }

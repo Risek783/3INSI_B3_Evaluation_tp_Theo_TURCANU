@@ -1,0 +1,54 @@
+# Redis : magasin d'état persistant des bactéries (partie EVOLUTION).
+# La persistance (AOF + volume PVC) permet de conserver l'état des
+# bactéries même en cas de redémarrage du pod ou de pause du cluster.
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: bacterie
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: bacterie
+  labels: { app: redis, tier: store }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis, tier: store }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          # --appendonly yes : persistance AOF (survit aux redémarrages)
+          args: ["redis-server", "--appendonly", "yes"]
+          ports:
+            - { name: redis, containerPort: 6379 }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: redis-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: bacterie
+  labels: { app: redis }
+spec:
+  selector: { app: redis }
+  ports:
+    - { name: redis, port: 6379, targetPort: 6379 }
