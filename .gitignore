@@ -14,3 +14,4 @@ perf/report/
 
 # Divers
 .DS_Store
+jmeter.log
